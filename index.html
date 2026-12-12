@@ -195,6 +195,7 @@ var R={},all=[],thumbs=[],posts=[],S=[],main=null,sides=[],t=0,doAssign=function
 var reduce=false; try{reduce=matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
 function ratioOf(im){return (im.naturalWidth&&im.naturalHeight)?(im.naturalWidth/im.naturalHeight):0}
 function addToPool(u){
+  if(all.indexOf(u)<0) return;
   if(R[u]>1.35){ if(thumbs.indexOf(u)<0) thumbs.push(u) }
   else { if(posts.indexOf(u)<0) posts.push(u) }
 }
@@ -292,14 +293,13 @@ function init(){
   addEventListener('load',function(){
     [].slice.call(document.images).forEach(noteImg); doAssign();
     var qi=0,loads=0;
-    window.__heroDbg=function(){return {srcs:S.map(function(s){return s.src?s.src.split('/').pop():null}),thumbs:thumbs.length,posts:posts.length,known:Object.keys(R).length,qi:qi,loads:loads}};
     function pump(){
       if(qi>=all.length) return;
       if(loads>=8) return;
       if(S.every(function(x){return !!x.src})) return;
       if(thumbs.length>=3&&posts.length>=2) return;
       var u=all[qi++]; loads++;
-      if(R[u]!==undefined){idle(pump);return}
+      if(R[u]!==undefined){addToPool(u);doAssign();idle(pump);return}
       var p=new Image(); p.decoding='async';
       p.onload=function(){ if(noteImg(p)) doAssign(); idle(pump) };
       p.onerror=function(){ idle(pump) };
