@@ -146,9 +146,9 @@ h1{font-size:210px;line-height:.84;margin:30px 0 0;font-weight:900;letter-spacin
 }
 
 /* hero: each card sizes to the design it shows */
-.stage .ab.main .bx{aspect-ratio:1100/613!important}
-.stage .art:not(.p) .bx{aspect-ratio:1100/613}
-.stage .art.p .bx{aspect-ratio:1000/1241}
+.stage .ab.main .bx{aspect-ratio:var(--ar,1100/613)!important}
+.stage .art:not(.p) .bx{aspect-ratio:var(--ar,1100/613)}
+.stage .art.p .bx{aspect-ratio:var(--ar,1000/1241)}
 @media(max-width:600px){
 .stage{height:380px!important}
 }
@@ -238,7 +238,7 @@ function init(){
   function label(s,r){if(!s.lbl)return;s.lbl.textContent=(r>1.35?'Thumbnail \u00b7 16:9':(r>0.95?'Post \u00b7 1:1':'Post \u00b7 4:5'))}
   function sizeTo(s,nx,im){
     var r=ratioOf(im)||(R[s.src]||1.7777);
-    if(ratioOf(im)) s.bx.style.aspectRatio=im.naturalWidth+'/'+im.naturalHeight;
+    if(ratioOf(im)) s.bx.style.setProperty('--ar',im.naturalWidth+'/'+im.naturalHeight);
     area(s);
     var d=fit(s,r);
     nx.style.width=d[0]+'px'; nx.style.height=d[1]+'px';
