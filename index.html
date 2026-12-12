@@ -152,6 +152,18 @@ h1{font-size:210px;line-height:.84;margin:30px 0 0;font-weight:900;letter-spacin
 @media(max-width:600px){
 .stage{height:380px!important}
 }
+
+/* hero narrow layout: fan the five cards out so every design is visible */
+.stage .bx.hold{visibility:hidden}
+@media(max-width:1599px){
+.stage{height:auto!important;display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;column-gap:12px;row-gap:14px;padding:14px 2% 6px}
+.stage .art,.stage .ab{position:static!important;margin:0!important;width:auto!important}
+.stage .art:nth-child(1){order:1;width:26%!important}
+.stage .ab.main{order:2;width:44%!important}
+.stage .art:nth-child(4){order:3;width:26%!important}
+.stage .art:nth-child(2){order:4;width:24%!important}
+.stage .art:nth-child(3){order:5;width:24%!important}
+}
 </style></head><body><div class=pbar id=pb></div>
 <nav><div class=logo><img src="assets/img01.webp" loading="lazy" decoding="async">Pixelgy <b>HD</b></div><div class=links><a href="#work">Work</a><a href="#about">About</a><a class=cta href="https://wa.me/201220396784">WhatsApp</a></div></nav>
 <div class=hero>
@@ -179,13 +191,18 @@ h1{font-size:210px;line-height:.84;margin:30px 0 0;font-weight:900;letter-spacin
 <div class=cb><a class=btn href="https://wa.me/201220396784">Message me on WhatsApp ↗</a><svg style="display:none" class="cur c2" viewBox='0 0 14 21' width=22 height=32><path d='M1 1v17l4.6-4 3.2 7 2.7-1.2-3.2-6.9H13z' fill='currentColor' stroke='#000' stroke-width='1.2' stroke-linejoin='round'/></svg></div>
 <div class=dock><span>🎬</span><span>🎨</span><span>✨</span><a href="mailto:ahmedomar1152006@gmail.com">✉</a><a class=wa href="https://wa.me/201220396784">WhatsApp</a></div></div><script>var o=new IntersectionObserver(function(e){e.forEach(function(x){if(x.isIntersecting){x.target.classList.add('in');o.unobserve(x.target)}})},{threshold:.08});document.querySelectorAll('.rv').forEach(function(e){o.observe(e)});addEventListener('scroll',function(){var h=document.documentElement;document.getElementById('pb').style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%'});</script><script>
 (function(){
-var R={};
+var R={},all=[],thumbs=[],posts=[],S=[],main=null,sides=[],t=0,doAssign=function(){};
+var reduce=false; try{reduce=matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
 function ratioOf(im){return (im.naturalWidth&&im.naturalHeight)?(im.naturalWidth/im.naturalHeight):0}
-function readRatios(){
-  [].slice.call(document.images).forEach(function(im){
-    var s=im.currentSrc||im.src; if(!s) return;
-    var r=ratioOf(im); if(r) R[s]=r;
-  });
+function addToPool(u){
+  if(R[u]>1.35){ if(thumbs.indexOf(u)<0) thumbs.push(u) }
+  else { if(posts.indexOf(u)<0) posts.push(u) }
+}
+function noteImg(im){
+  var s=im.currentSrc||im.src; if(!s) return false;
+  if(R[s]!==undefined) return false;
+  var r=ratioOf(im); if(!r) return false;
+  R[s]=r; addToPool(s); return true;
 }
 function readPool(){
   var seen={},out=[];
@@ -194,24 +211,17 @@ function readPool(){
   });
   return out;
 }
-function preload(urls,done){
-  var left=urls.length; if(!left){done();return}
-  var finished=false;
-  function tick(){if(--left<=0&&!finished){finished=true;done()}}
-  urls.forEach(function(u){
-    var p=new Image();
-    p.onload=p.onerror=function(){var r=ratioOf(p); if(r) R[u]=r; tick()};
-    p.src=u;
-  });
-  setTimeout(function(){if(!finished){finished=true;done()}},4000);
-}
+function idle(f){(window.requestIdleCallback||function(g){setTimeout(g,300)})(f)}
+document.addEventListener('load',function(e){
+  var t2=e.target; if(!t2||t2.tagName!=='IMG') return;
+  if(noteImg(t2)) doAssign();
+},true);
 function init(){
-  readRatios(); addEventListener('load',readRatios);
-  var all=readPool(); if(!all.length) return;
-  var reduce=false; try{reduce=matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
+  all=readPool(); if(!all.length) return;
   var slots=[].slice.call(document.querySelectorAll('.stage .bx'));
-  var S=slots.map(function(bx){
+  S=slots.map(function(bx){
     var old=bx.querySelector('img'); if(old&&old.parentNode) old.parentNode.removeChild(old);
+    bx.classList.add('hold');
     var a=document.createElement('div'),b=document.createElement('div');
     a.className='ly'; b.className='ly';
     var ia=document.createElement('img'),ib=document.createElement('img');
@@ -222,67 +232,82 @@ function init(){
       lbl:host?host.querySelector('.lbl'):null,
       main:/(^|\s)ab(\s|$)/.test(cls),
       isPost:/(^|\s)p(\s|$)/.test(cls),
-      pool:all.slice()};
+      pool:[]};
   });
-  function splitPools(){
-    var thumbs=all.filter(function(s){return (R[s]||1.7777)>1.35});
-    var posts=all.filter(function(s){return (R[s]||1.7777)<=1.35});
-    if(!thumbs.length) thumbs=all.slice();
-    if(!posts.length) posts=all.slice();
-    S.forEach(function(s){s.pool=s.isPost?posts:thumbs; if(s.i>=s.pool.length)s.i=-1});
-  }
-  splitPools();
+  S.forEach(function(s){if(s.main&&!main)main=s;else sides.push(s)});
+  if(!main){main=S[S.length-1];sides=S.slice(0,-1)}
+  S.forEach(function(s){s.pool=s.isPost?posts:thumbs});
   function area(s){var w=s.bx.clientWidth,h=s.bx.clientHeight;s.W=w||300;s.H=h||170}
   S.forEach(area);
   function fit(s,r){var w=s.W,h=w/r;if(h>s.H){h=s.H;w=h*r}return [Math.max(2,Math.round(w)),Math.max(2,Math.round(h))]}
   function label(s,r){if(!s.lbl)return;s.lbl.textContent=(r>1.35?'Thumbnail \u00b7 16:9':(r>0.95?'Post \u00b7 1:1':'Post \u00b7 4:5'))}
   function sizeTo(s,nx,im){
-    var r=ratioOf(im)||(R[s.src]||1.7777);
+    var r=ratioOf(im)||R[s.src]||0;
+    if(!r) return false;
     if(ratioOf(im)) s.bx.style.setProperty('--ar',im.naturalWidth+'/'+im.naturalHeight);
     area(s);
     var d=fit(s,r);
     nx.style.width=d[0]+'px'; nx.style.height=d[1]+'px';
     label(s,r);
+    return true;
   }
   function paint(s,src,instant){
     var nx=(s.cur===s.a)?s.b:s.a, cu=s.cur, im=(nx===s.a)?s.ia:s.ib;
     s.cur=nx; s.src=src;
     if(im.getAttribute('src')!==src) im.src=src;
-    function show(){sizeTo(s,nx,im);nx.classList.add('on');if(cu&&cu!==nx)cu.classList.remove('on')}
+    function show(){
+      if(!sizeTo(s,nx,im)) return;
+      s.bx.classList.remove('hold');
+      nx.classList.add('on'); if(cu&&cu!==nx) cu.classList.remove('on');
+    }
     if(instant||reduce||!im.decode){show();return}
     im.decode().then(show,show);
   }
   function used(src,me){for(var i=0;i<S.length;i++){var o=S[i];if(o!==me&&o.src===src)return true}return false}
-  function nextIn(s){var p=s.pool,i=s.i,t=0;do{i=(i+1)%p.length;t++}while(t<p.length&&used(p[i],s));s.i=i;return p[i]}
-  var main=null,sides=[];
-  S.forEach(function(s){if(s.main&&!main)main=s;else sides.push(s)});
-  if(!main){main=S[S.length-1];sides=S.slice(0,-1)}
+  function assign(){
+    S.forEach(function(s){
+      if(s.src) return;
+      var p=s.pool;
+      for(var i=0;i<p.length;i++){ if(!used(p[i],s)){ s.i=i; paint(s,p[i],true); return } }
+    });
+  }
+  window.__heroAssign=assign;
+  doAssign=assign;
+  function nextIn(s){var p=s.pool,i=s.i,t2=0;do{i=(i+1)%p.length;t2++}while(t2<p.length&&used(p[i],s));s.i=i;return p[i]}
   function paintMain(){
-    var p=main.pool,i=(main.i+1)%p.length,src=p[i],k,b=null;
+    var p=main.pool; if(!p.length) return;
+    var i=(main.i+1)%p.length,src=p[i],k,b=null;
     for(k=0;k<S.length;k++){var o=S[k];if(o!==main&&o.src===src){b=o;break}}
-    if(b){b.i=(b.i+1)%b.pool.length;var g=0;while(g<b.pool.length&&used(b.pool[b.i],b)){b.i=(b.i+1)%b.pool.length;g++}paint(b,b.pool[b.i])}
+    if(b&&b.pool.length){var g=0;b.i=(b.i+1)%b.pool.length;while(g<b.pool.length&&used(b.pool[b.i],b)){b.i=(b.i+1)%b.pool.length;g++}paint(b,b.pool[b.i])}
     main.i=i; paint(main,src);
   }
-  function warm(src){try{var p=new Image();p.decoding='async';p.src=src;if(p.decode)p.decode().catch(function(){})}catch(e){}}
-  paint(main,main.pool[1]||main.pool[0],true); main.i=main.pool[1]?1:0;
-  sides.forEach(function(s,n){
-    var idx=(n===0)?0:n+1; if(idx>=s.pool.length) idx=n%s.pool.length;
-    var t=0; while(used(s.pool[idx],s)&&t++<s.pool.length) idx=(idx+1)%s.pool.length;
-    paint(s,s.pool[idx],true); s.i=idx;
-  });
-  for(var w=1;w<=4;w++) warm(main.pool[(main.i+w)%main.pool.length]);
-  preload(all,function(){splitPools();S.forEach(function(s){if(s.cur)sizeTo(s,s.cur,s.cur===s.a?s.ia:s.ib)})});
-  var t=0;
   setInterval(function(){
     if(document.hidden||reduce)return;
     t++;
-    if(t%2===1){paintMain();warm(main.pool[(main.i+1)%main.pool.length])}
-    else if(sides.length){var s=sides[((t-2)/2)%sides.length];paint(s,nextIn(s))}
+    if(t%2===1){ if(main.src) paintMain() }
+    else if(sides.length){var s=sides[((t-2)/2)%sides.length]; if(s.src) paint(s,nextIn(s))}
   },1300);
   var rt;
   addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(function(){S.forEach(function(s){if(s.cur)sizeTo(s,s.cur,s.cur===s.a?s.ia:s.ib)})},250)});
+  addEventListener('load',function(){
+    [].slice.call(document.images).forEach(noteImg); doAssign();
+    var qi=0;
+    function pump(){
+      if(qi>=all.length) return;
+      if(thumbs.length>=3&&posts.length>=2) return;
+      var u=all[qi++];
+      if(R[u]!==undefined){idle(pump);return}
+      var p=new Image(); p.decoding='async';
+      p.onload=function(){ if(noteImg(p)) doAssign(); idle(pump) };
+      p.onerror=function(){ idle(pump) };
+      p.src=u;
+    }
+    idle(pump);
+  });
 }
-if(document.readyState!=='loading')init();else addEventListener('DOMContentLoaded',init);
+if(document.readyState==='complete') init();
+else if(document.readyState==='loading') addEventListener('DOMContentLoaded',init);
+else init();
 })();
 </script><script>
 (function(){
