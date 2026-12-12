@@ -291,12 +291,14 @@ function init(){
   addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(function(){S.forEach(function(s){if(s.cur)sizeTo(s,s.cur,s.cur===s.a?s.ia:s.ib)})},250)});
   addEventListener('load',function(){
     [].slice.call(document.images).forEach(noteImg); doAssign();
-    var qi=0;
+    var qi=0,loads=0;
+    window.__heroDbg=function(){return {srcs:S.map(function(s){return s.src?s.src.split('/').pop():null}),thumbs:thumbs.length,posts:posts.length,known:Object.keys(R).length,qi:qi,loads:loads}};
     function pump(){
       if(qi>=all.length) return;
+      if(loads>=8) return;
       if(S.every(function(x){return !!x.src})) return;
       if(thumbs.length>=3&&posts.length>=2) return;
-      var u=all[qi++];
+      var u=all[qi++]; loads++;
       if(R[u]!==undefined){idle(pump);return}
       var p=new Image(); p.decoding='async';
       p.onload=function(){ if(noteImg(p)) doAssign(); idle(pump) };
