@@ -127,10 +127,10 @@ h1{font-size:210px;line-height:.84;margin:30px 0 0;font-weight:900;letter-spacin
 .ytb .tile.new{aspect-ratio:auto}
 .ytr{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start}
 .mas{display:block;column-count:2;column-gap:22px}
-.mas .mr{display:contents}
+.mas>.mr:not(.newr){display:contents}
 .mas .mj{display:block;break-inside:avoid;margin:0 0 22px;border-radius:8px;overflow:hidden;border:1px solid #26262c;line-height:0}
 .mas .mj img{width:100%;height:auto;object-fit:contain;display:block}
-.mas>.newr{column-span:all;margin:0}
+.mas>.newr{column-span:all;margin:0 0 22px}
 .trio3{align-items:start}
 .trio3>div{aspect-ratio:auto}
 .trio3 img{width:100%;height:auto;display:block}
